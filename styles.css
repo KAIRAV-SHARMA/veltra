@@ -1,0 +1,1585 @@
+/* ====== ENHANCED HERO SECTION STYLES ====== */
+
+/* Hero Layout */
+.hero {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1.05fr 0.95fr; /* generous text area */
+  align-items: center;
+  min-height: 88vh;
+  padding: clamp(20px, 4vw, 56px);
+  gap: clamp(20px, 3vw, 40px);
+  overflow: hidden; /* ensure vignette edges stay hidden */
+  isolation: isolate; /* keeps blend modes contained */
+  margin-top: 80px; /* Account for fixed navbar */
+}
+
+/* Left column (whitespace-first) */
+.hero__content {
+  max-width: 720px;
+}
+
+.eyebrow {
+  display: inline-block;
+  font-size: clamp(12px, 1.4vw, 14px);
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  opacity: .9;
+  margin-bottom: 14px;
+  color: var(--accent);
+}
+
+.hero__title {
+  font-size: clamp(34px, 4.2vw, 64px);
+  line-height: 1.08;
+  margin: 0 0 14px 0;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.hero__subtitle {
+  font-size: clamp(15px, 1.4vw, 18px);
+  line-height: 1.6;
+  opacity: .88;
+  max-width: 60ch;
+  margin: 0 0 28px 0;
+  color: var(--muted);
+}
+
+.hero__cta {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.btn {
+  appearance: none;
+  border: 0;
+  cursor: pointer;
+  padding: 14px 18px;
+  border-radius: 12px;
+  font-weight: 600;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  transition: transform .25s ease, box-shadow .25s ease, background .25s ease;
+  will-change: transform;
+}
+
+.btn--primary {
+  background: var(--accent);
+  color: #0b1220;
+  box-shadow: 0 0 0 rgba(0, 0, 0, 0);
+}
+
+.btn--primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(30, 144, 255, 0.3);
+}
+
+.btn--ghost {
+  background: transparent;
+  color: var(--text);
+  outline: 1px solid rgba(255, 255, 255, .08);
+}
+
+.btn--ghost:hover {
+  background: rgba(255, 255, 255, .03);
+  transform: translateY(-2px);
+  outline-color: rgba(30, 144, 255, 0.3);
+}
+
+/* Right column: image wrapper */
+.hero__visual {
+  position: relative;
+  min-height: 48vh;
+  display: grid;
+  place-items: center end; /* push to the right side/middle-right area */
+  /* allow the image and its overlays to blend locally */
+  isolation: isolate;
+}
+
+/* Container that holds all visual layers and applies the vignette via mask */
+.image-wrap {
+  position: relative;
+  width: min(930px, 58vw);          /* enlarged by 150px from 780px */
+  height: min(930px, 58vw);         /* explicit height for 150px increase */
+  aspect-ratio: 1 / 1;              /* keeps proportion nicely on desktop */
+  pointer-events: none;             /* purely decorative */
+  transform: translateX(8%);        /* shifted 100px to the left from 18% */
+}
+
+/* 1) The actual image layer (transparent PNG recommended) */
+.image {
+  position: absolute;
+  inset: 0;
+  background-image: var(--hero-image);
+  background-repeat: no-repeat;
+  background-size: contain;
+  background-position: center;
+  /* Enhanced blend into dark background for seamless integration */
+  mix-blend-mode: screen;           /* bright pixels lift on dark backgrounds */
+  filter: brightness(1.1) contrast(1.15) saturate(1.2);  /* subtle enhancement for better blending */
+  will-change: transform, filter;
+  animation: floatY 8s ease-in-out infinite;
+  z-index: 2;
+  /* Ensure smooth edges blend with background */
+  border-radius: 0;
+}
+
+/* 2) Soft accent glow behind the subject (adds premium depth) */
+.glow {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(55% 55% at 62% 52%, color-mix(in oklab, var(--accent) 85%, transparent) 0%, transparent 75%);
+  filter: blur(40px);                 /* enhanced blur for 150px larger image */
+  opacity: .85;                       /* balanced opacity for consistent glow across versions */
+  mix-blend-mode: screen;             /* keeps glow subtle on dark background */
+  z-index: 1;
+  /* Ensure glow blends seamlessly with background */
+  border-radius: 0;
+}
+
+/* 3) Uniform background layer for consistent color behind image */
+.vignette {
+  position: absolute;
+  inset: 0;                          /* Cover the entire image area */
+  background: var(--bg-page);        /* Use uniform page background color */
+  z-index: 3;                        /* Layer above glow but below overlay */
+  opacity: 0.9;                      /* Allow some image visibility */
+}
+
+/* 4) Uniform background overlay for consistent color behind image */
+.overlay {
+  position: absolute;
+  inset: 0;
+  background: var(--bg-page); /* Use the same uniform background color as the page */
+  mix-blend-mode: normal; /* No blending to maintain uniform color */
+  z-index: 4;
+  opacity: 0.95; /* Slight transparency to allow some image visibility */
+}
+
+/* Uniform background finisher for consistent color behind image */
+.image-wrap::after {
+  content: "";
+  position: absolute;
+  inset: 0;                          /* Cover the entire image area */
+  background: var(--bg-page);        /* Use uniform page background color */
+  z-index: 10;                       /* Top layer to ensure uniform background */
+  pointer-events: none;
+  opacity: 0.85;                     /* Allow image and glow to show through */
+}
+
+/* Animation (gentle, premium feel) */
+@keyframes floatY {
+  0%   { transform: translateY(0) }
+  50%  { transform: translateY(-10px) }
+  100% { transform: translateY(0) }
+}
+
+/* Responsiveness */
+@media (max-width: 1024px) {
+  .image-wrap {
+    width: min(810px, 64vw);        /* enlarged proportionally by 150px */
+    height: min(810px, 64vw);       /* explicit height for 150px increase */
+    transform: translateX(4%)       /* shifted 100px to the left from 14% */
+  }
+}
+
+@media (max-width: 900px) {
+  .hero {
+    grid-template-columns: 1fr;  /* stack */
+    min-height: auto;
+  }
+  .hero__visual {
+    order: 2;          /* keep text first for readability */
+    margin-top: 10px;
+  }
+  .image-wrap {
+    width: min(520px, 88vw);
+    aspect-ratio: 1 / 1.05;
+    transform: translateX(0);
+  }
+  /* Ensure uniform background on smaller screens */
+  .image-wrap::after,
+  .vignette {
+    inset: 0; /* Cover entire area for uniform background */
+    background: var(--bg-page); /* Uniform background color */
+    opacity: 0.9; /* Allow image visibility */
+  }
+}
+
+@media (max-width: 520px) {
+  .hero {
+    padding: 22px
+  }
+  .hero__title {
+    font-size: clamp(28px, 8vw, 40px);
+  }
+  .hero__subtitle {
+    font-size: clamp(14px, 3.8vw, 16px);
+  }
+  .image-wrap {
+    width: 92vw;
+    /* Slightly reduce the edge darkness on very small screens */
+  }
+  .overlay {
+    background: var(--bg-page); /* Uniform background color */
+    opacity: 0.95; /* Allow image visibility */
+  }
+}
+
+/* Reduced motion support */
+@media (prefers-reduced-motion: reduce) {
+  .image {
+    animation: none
+  }
+  .btn:hover {
+    transform: none
+  }
+}
+
+/* ====== ENHANCED GLOUCARD STYLES ====== */
+
+/* CSS Custom Properties for dynamic effects */
+:root {
+  --glow-blue: 220;
+  --glow-purple: 280;
+  --glow-green: 120;
+  --glow-red: 0;
+  --glow-orange: 30;
+  
+  --spotlight-size: 200px;
+  --border-size: 3px;
+  --radius: 18px;
+  --backdrop-opacity: 0.12;
+  --border-opacity: 0.35;
+  --light-opacity: 0.3;
+  
+  /* Enhanced performance variables */
+  --transition-fast: 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  --transition-medium: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  --transition-slow: 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+  
+  /* FAQ Section Variables */
+  --card: #1f2c4a;
+  --shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+  --trans: 900ms cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
+/* Enhanced Service Cards with Advanced GlowCard Effects */
+.service-card {
+  position: relative;
+  /* Multi-layered background for depth */
+  background: 
+    linear-gradient(135deg, #2a2d3a 0%, #212124 25%, #1f2027 50%, #1a1b23 100%),
+    radial-gradient(circle at 20% 80%, rgba(30, 144, 255, 0.08) 0%, transparent 50%),
+    radial-gradient(circle at 80% 20%, rgba(107, 115, 255, 0.06) 0%, transparent 50%);
+  border-radius: var(--radius);
+  padding: clamp(20px, 2.4vw, 28px);
+  
+  /* Enhanced shadow system */
+  box-shadow: 
+    0 4px 20px rgba(0, 0, 0, 0.4),
+    0 8px 32px rgba(0, 0, 0, 0.3),
+    0 16px 64px rgba(0, 0, 0, 0.2),
+    inset 0 1px 0 rgba(255, 255, 255, 0.1),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.2);
+  
+  /* Enhanced border system */
+  outline: 1px solid rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  
+  overflow: hidden;
+  isolation: isolate;
+  
+  /* GlowCard Variables */
+  --x: 0;
+  --y: 0;
+  --xp: 0;
+  --yp: 0;
+  --base: var(--glow-blue);
+  --spread: 200;
+  --hue: calc(var(--base) + (var(--xp, 0) * var(--spread, 0)));
+  /* Enhanced glow intensity for better visibility */
+  --backdrop-opacity: 0.08;
+  --border-opacity: 0.15;
+  --light-opacity: 0.12;
+  
+  /* Smooth transitions */
+  transition: all var(--transition-medium) cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  will-change: transform, box-shadow;
+  
+  /* Performance optimizations */
+  contain: layout style paint;
+  backface-visibility: hidden;
+  transform: translateZ(0);
+  
+  /* Touch action for mobile */
+  touch-action: manipulation;
+}
+
+/* Card-specific glow colors */
+.service-card:nth-child(1) { 
+  --base: var(--glow-blue); 
+  --spread: 200; 
+}
+.service-card:nth-child(2) { 
+  --base: var(--glow-purple); 
+  --spread: 300; 
+}
+.service-card:nth-child(3) { 
+  --base: var(--glow-green); 
+  --spread: 200; 
+}
+
+/* Enhanced background pattern overlay */
+.service-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: 
+    radial-gradient(
+      var(--spotlight-size) var(--spotlight-size) at
+      calc(var(--x) * 1px) calc(var(--y) * 1px),
+      hsl(var(--hue) 100% 70% / 0.2), transparent
+    ),
+    /* Subtle texture pattern */
+    repeating-linear-gradient(
+      45deg,
+      transparent,
+      transparent 2px,
+      rgba(255, 255, 255, 0.02) 2px,
+      rgba(255, 255, 255, 0.02) 4px
+    );
+  background-size: 100% 100%, 8px 8px;
+  background-position: 50% 50%, 0 0;
+  background-repeat: no-repeat, repeat;
+  opacity: 0.1;
+  transition: opacity var(--transition-medium) ease;
+  pointer-events: none;
+  z-index: 1;
+  border-radius: inherit;
+}
+
+/* Enhanced inner glow effect */
+.service-card .card__inner-glow {
+  position: absolute;
+  inset: 0;
+  background: 
+    radial-gradient(
+      calc(var(--spotlight-size) * 0.6) calc(var(--spotlight-size) * 0.6) at
+      calc(var(--x) * 1px) calc(var(--y) * 1px),
+      hsl(var(--hue) 100% 50% / var(--light-opacity)), transparent
+    ),
+    /* Inner ambient lighting */
+    radial-gradient(
+      circle at 50% 50%,
+      rgba(255, 255, 255, 0.03) 0%,
+      transparent 70%
+    );
+  opacity: 0.05;
+  transition: opacity var(--transition-medium) ease;
+  pointer-events: none;
+  z-index: 1;
+  border-radius: inherit;
+  filter: blur(1px);
+}
+
+/* Enhanced border glow effect */
+.service-card::after {
+  content: "";
+  position: absolute;
+  inset: calc(var(--border-size) * -1);
+  border: var(--border-size) solid transparent;
+  border-radius: calc(var(--radius) + var(--border-size));
+  background: 
+    radial-gradient(
+      calc(var(--spotlight-size) * 0.75) calc(var(--spotlight-size) * 0.75) at
+      calc(var(--x) * 1px) calc(var(--y) * 1px),
+      hsl(var(--hue) 100% 50% / var(--border-opacity)), transparent 100%
+    ),
+    /* Ambient border lighting */
+    linear-gradient(
+      45deg,
+      rgba(30, 144, 255, 0.1) 0%,
+      transparent 20%,
+      transparent 80%,
+      rgba(107, 115, 255, 0.1) 100%
+    );
+  background-size: calc(100% + (2 * var(--border-size))) calc(100% + (2 * var(--border-size))), 100% 100%;
+  background-position: 50% 50%, 0 0;
+  background-repeat: no-repeat, no-repeat;
+  opacity: 0.05;
+  transition: opacity var(--transition-medium) ease;
+  pointer-events: none;
+  z-index: 0;
+  filter: brightness(1.2);
+}
+
+/* Enhanced hover states */
+.service-card:hover {
+  transform: translateY(-12px) scale(1.02);
+  
+  /* Enhanced shadow on hover */
+  box-shadow: 
+    0 8px 32px rgba(0, 0, 0, 0.5),
+    0 16px 64px rgba(0, 0, 0, 0.4),
+    0 32px 128px rgba(0, 0, 0, 0.3),
+    0 0 0 1px rgba(30, 144, 255, 0.14),
+    0 0 40px rgba(30, 144, 255, 0.21),
+    inset 0 1px 0 rgba(255, 255, 255, 0.15),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.3);
+  
+  /* Enhanced border on hover */
+  border-color: rgba(30, 144, 255, 0.4);
+  outline-color: rgba(30, 144, 255, 0.6);
+}
+
+.service-card:hover::before {
+  opacity: 0.6;
+}
+
+.service-card:hover .card__inner-glow {
+  opacity: 0.6;
+}
+
+.service-card:hover::after {
+  opacity: 0.6;
+}
+
+/* Enhanced icon effects */
+.service-card .card__icon {
+  transition: all var(--transition-medium) ease;
+  /* Enhanced icon background */
+  background: 
+    linear-gradient(135deg, rgba(30, 144, 255, 0.1) 0%, rgba(30, 144, 255, 0.05) 100%);
+  box-shadow: 
+    0 2px 8px rgba(0, 0, 0, 0.3),
+    inset 0 1px 0 rgba(255, 255, 255, 0.1);
+}
+
+.service-card:hover .card__icon {
+  background: 
+    linear-gradient(135deg, rgba(30, 144, 255, 0.2) 0%, rgba(30, 144, 255, 0.15) 100%);
+  box-shadow: 
+    0 4px 16px rgba(0, 0, 0, 0.4),
+    0 0 20px rgba(30, 144, 255, 0.4),
+    inset 0 1px 0 rgba(255, 255, 255, 0.2);
+  transform: scale(1.1);
+}
+
+/* Focus states for accessibility */
+.service-card:focus-within {
+  outline: 2px solid rgba(30, 144, 255, 0.6);
+  outline-offset: 2px;
+}
+
+/* ====== RESPONSIVE OPTIMIZATIONS ====== */
+
+/* Desktop optimizations */
+@media (min-width: 1025px) {
+  .service-card {
+    --spotlight-size: 220px;
+    --border-size: 3px;
+    /* Enhanced glow on desktop for better visibility */
+    --backdrop-opacity: 0.08;
+    --border-opacity: 0.12;
+    --light-opacity: 0.1;
+  }
+  
+  .service-card:hover {
+    transform: translateY(-12px) scale(1.02);
+  }
+}
+
+/* Tablet optimizations */
+@media (max-width: 1024px) {
+  .service-card {
+    --spotlight-size: 180px;
+    --border-size: 2px;
+  }
+  
+  .service-card:hover {
+    transform: translateY(-8px) scale(1.01);
+  }
+}
+
+/* Mobile optimizations */
+@media (max-width: 768px) {
+  .service-card {
+    --spotlight-size: 150px;
+    --border-size: 2px;
+    padding: clamp(16px, 4vw, 20px);
+  }
+  
+  .service-card:hover {
+    transform: translateY(-6px) scale(1.005);
+  }
+  
+  /* Reduce shadow complexity on mobile for performance */
+  .service-card {
+    box-shadow: 
+      0 2px 12px rgba(0, 0, 0, 0.3),
+      0 4px 24px rgba(0, 0, 0, 0.2),
+      inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  }
+  
+  .service-card:hover {
+    box-shadow: 
+      0 4px 20px rgba(0, 0, 0, 0.4),
+      0 8px 32px rgba(0, 0, 0, 0.3),
+      0 0 0 1px rgba(30, 144, 255, 0.2),
+      0 0 20px rgba(30, 144, 255, 0.2);
+  }
+}
+
+/* Small mobile optimizations */
+@media (max-width: 480px) {
+  .service-card {
+    --spotlight-size: 120px;
+    padding: 16px;
+  }
+  
+  .service-card:hover {
+    transform: translateY(-4px);
+  }
+}
+
+/* ====== PERFORMANCE & ACCESSIBILITY ====== */
+
+/* Reduced motion support */
+@media (prefers-reduced-motion: reduce) {
+  .service-card,
+  .service-card::before,
+  .service-card::after,
+  .service-card .card__inner-glow {
+    transition: none;
+  }
+  
+  .service-card:hover {
+    transform: none;
+  }
+  
+  .service-card .card__icon {
+    transition: none;
+  }
+  
+  .service-card:hover .card__icon {
+    transform: none;
+  }
+}
+
+/* High contrast mode support */
+@media (prefers-contrast: high) {
+  .service-card::before,
+  .service-card::after,
+  .service-card .card__inner-glow {
+    opacity: 0.8;
+  }
+  
+  .service-card {
+    border-width: 2px;
+    border-color: rgba(255, 255, 255, 0.3);
+  }
+}
+
+/* Dark mode optimizations */
+@media (prefers-color-scheme: dark) {
+  .service-card {
+    --backdrop-opacity: 0.15;
+    --border-opacity: 0.4;
+    --light-opacity: 0.35;
+  }
+}
+
+/* Light mode fallbacks */
+@media (prefers-color-scheme: light) {
+  .service-card {
+    --backdrop-opacity: 0.08;
+    --border-opacity: 0.25;
+    --light-opacity: 0.2;
+  }
+}
+
+/* ====== TOUCH DEVICE OPTIMIZATIONS ====== */
+
+/* Touch device specific styles */
+@media (hover: none) and (pointer: coarse) {
+  .service-card {
+    /* Reduce hover effects on touch devices */
+    transition: transform var(--transition-fast) ease;
+  }
+  
+  .service-card:active {
+    transform: translateY(-2px) scale(1.01);
+  }
+  
+  /* Optimize for touch interactions */
+  .service-card .card__icon {
+    transition: transform var(--transition-fast) ease;
+  }
+  
+  .service-card:active .card__icon {
+    transform: scale(1.05);
+  }
+}
+
+/* ====== PRINT STYLES ====== */
+
+@media print {
+  .service-card::before,
+  .service-card::after,
+  .service-card .card__inner-glow {
+    display: none;
+  }
+  
+  .service-card {
+    box-shadow: none;
+    transform: none;
+    border: 1px solid #ccc;
+  }
+}
+
+/* ==============
+   MOBILE HERO IMAGE UPGRADE (mobile-only)
+   ============== */
+@media (max-width: 768px) {
+  /* Hide any existing hero visuals to prevent double images on mobile */
+  .hide-on-mobile-override {
+    display: none !important;
+  }
+
+  /* The injected mobile hero wrapper */
+  .hero-visual-mobile {
+    position: relative;
+    width: calc(100vw - 15px);
+    height: 50vh;
+    margin-left: calc(50% - 50vw + 15px);
+    overflow: visible;
+    z-index: 1;
+    background: transparent;
+  }
+
+  /* Mobile-specific uniform background with blue glow */
+  .hero-visual-mobile::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: var(--bg-page); /* Uniform background color */
+    z-index: 1;
+    pointer-events: none;
+    opacity: 0.9; /* Allow image to show through */
+  }
+
+  /* Mobile-specific blue glow effect */
+  .hero-visual-mobile::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(55% 55% at 62% 52%, color-mix(in oklab, var(--accent) 60%, transparent) 0%, transparent 75%);
+    filter: blur(30px);
+    opacity: 0.7;
+    mix-blend-mode: screen;
+    z-index: 2;
+    pointer-events: none;
+  }
+
+  /* Mobile image z-index to appear above background layers */
+
+  /* The image itself: align right edge (hand) to screen edge & scale slightly */
+  .hero-visual-mobile > img,
+  .hero-visual-mobile > picture > img {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    height: 100%;
+    width: auto;
+    object-fit: contain;
+    object-position: right center;
+    transform: scale(1.06);
+    filter: brightness(1.1) contrast(1.15) saturate(1.2); /* Enhanced for better blending */
+    will-change: transform;
+    animation: floatY 8s ease-in-out infinite;
+    background: transparent;
+    mix-blend-mode: screen; /* Consistent with desktop version */
+    border-radius: 0; /* Ensure smooth blending */
+    z-index: 3; /* Ensure image appears above background layers */
+  }
+
+  /* Make sure hero section stacks gracefully on mobile */
+  .hero, #hero, section.hero, [data-section="hero"] {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+
+  /* If hero content needs spacing above the image */
+  .hero-content, .hero__content, .hero-text, .hero__text {
+    z-index: 2;
+  }
+}
+
+/* ====== CUSTOM SCROLLBAR ====== */
+
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: rgba(0, 0, 0, 0.1);
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.3);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.5);
+}
+
+/* ====== SMOOTH SCROLLING ====== */
+
+html {
+  scroll-behavior: smooth;
+}
+
+/* ====== ADDITIONAL ENHANCEMENTS ====== */
+
+/* Enhanced card content transitions */
+.service-card .card__title,
+.service-card .card__desc,
+.service-card .card__tag {
+  transition: color var(--transition-fast) ease;
+}
+
+.service-card:hover .card__title {
+  color: var(--accent, #1e90ff);
+}
+
+/* Enhanced button transitions */
+.service-card .btn-ghost {
+  transition: all var(--transition-medium) ease;
+}
+
+.service-card:hover .btn-ghost {
+  background: rgba(30, 144, 255, 0.1);
+  border-color: rgba(30, 144, 255, 0.3);
+  transform: translateY(-1px);
+}
+
+/* Loading state for cards */
+.service-card.loading {
+  opacity: 0.7;
+  pointer-events: none;
+}
+
+.service-card.loading::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 20px;
+  height: 20px;
+  margin: -10px 0 0 -10px;
+  border: 2px solid rgba(30, 144, 255, 0.3);
+  border-top-color: rgba(30, 144, 255, 0.8);
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+  z-index: 10;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+/* ====== ABOUT US SECTION BACKGROUND STYLES ====== */
+
+/* About section background image */
+.about {
+  position: relative;
+  overflow: hidden;
+}
+
+.about__background {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.about__bg-image {
+  position: absolute;
+  right: 0;
+  top: 0;
+  width: 40%; /* Reduced from 60% to 40% to not overlap with founder cards */
+  height: 100%;
+  background-image: url('a.png');
+  background-size: cover;
+  background-position: center right; /* Position image to the right */
+  background-repeat: no-repeat;
+  background-attachment: fixed; /* Keep image fixed/still */
+  opacity: 0.55; /* Increased from 0.35 to 0.55 for much better visibility */
+  filter: brightness(1.1) contrast(1.3) saturate(1.2); /* Enhanced filters for better visibility */
+  transform: none; /* Remove scale transform to keep image still */
+  border-radius: 0; /* Remove rounded corners for seamless blending */
+  box-shadow: none; /* Remove shadows for natural background appearance */
+}
+
+.about__bg-overlay {
+  position: absolute;
+  right: 0;
+  top: 0;
+  width: 40%; /* Reduced from 60% to match the image width */
+  height: 100%;
+  background: linear-gradient(
+    90deg,
+    rgba(26, 27, 35, 1.0) 0%,      /* 0% image visibility at left edge */
+    rgba(26, 27, 35, 0.99) 5%,     /* 1% image visibility - fade starts earlier */
+    rgba(26, 27, 35, 0.98) 10%,    /* 2% image visibility */
+    rgba(26, 27, 35, 0.95) 15%,    /* 5% image visibility */
+    rgba(26, 27, 35, 0.9) 20%,     /* 10% image visibility */
+    rgba(26, 27, 35, 0.7) 25%,     /* 30% image visibility */
+    rgba(26, 27, 35, 0.5) 30%,     /* 50% image visibility */
+    rgba(26, 27, 35, 0.3) 35%,     /* 70% image visibility */
+    rgba(26, 27, 35, 0.1) 40%,     /* 90% image visibility at center */
+    rgba(26, 27, 35, 0.0) 45%,     /* 100% image visibility */
+    rgba(26, 27, 35, 0.0) 100%     /* 100% image visibility at right edge */
+  );
+  backdrop-filter: blur(1px);
+  border-radius: 0; /* Remove rounded corners for seamless blending */
+}
+
+/* Ensure content is above background */
+.about__container {
+  position: relative;
+  z-index: 1;
+}
+
+/* Enhanced styling for the about section (borders removed) */
+.about {
+  /* Borders and shadows removed for cleaner look */
+  background: transparent;
+}
+
+/* Optimize image quality with better positioning */
+.about__bg-image {
+  image-rendering: -webkit-optimize-contrast;
+  image-rendering: crisp-edges;
+  will-change: transform;
+}
+
+/* Image stays completely still - no animations */
+
+/* ====== FAQ SECTION STYLES ====== */
+
+/* FAQ Section Base */
+.faq {
+  background: var(--bg-page, #1a1b23);
+  color: var(--text, #e0e0e0);
+  padding: clamp(72px, 8vw, 120px) 20px;
+  font-family: Inter, Poppins, system-ui, -apple-system, "Segoe UI", Roboto, Ubuntu, Cantarell, "Helvetica Neue", Arial, "Noto Sans";
+  line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.faq__wrap {
+  max-width: 860px;
+  margin: 0 auto;
+}
+
+/* FAQ Header */
+.faq__title {
+  font-size: clamp(1.6rem, 3vw, 2.2rem);
+  margin: 0 0 0.5rem;
+  letter-spacing: 0.2px;
+  font-weight: 700;
+  color: var(--text, #e0e0e0);
+  text-align: center;
+}
+
+.faq__sub {
+  margin: 0 0 2.25rem;
+  opacity: 0.8;
+  max-width: 60ch;
+  margin-left: auto;
+  margin-right: auto;
+  text-align: center;
+  color: var(--muted, #b7b7b7);
+}
+
+/* FAQ List */
+.faq__list {
+  display: grid;
+  gap: clamp(12px, 1.6vw, 16px);
+  /* Ensure consistent spacing */
+  align-items: start;
+}
+
+/* FAQ Item Card */
+.faq-item {
+  background: var(--card);
+  border-radius: var(--radius, 16px);
+  box-shadow: var(--shadow, 0 10px 30px rgba(0, 0, 0, 0.35));
+  overflow: clip;
+  transition: all var(--trans, 360ms cubic-bezier(0.22, 0.61, 0.36, 1));
+  border: 1px solid rgba(255, 255, 255, 0.04);
+  /* Ensure smooth height transitions */
+  will-change: transform, box-shadow;
+  /* Ensure consistent height when closed */
+  min-height: fit-content;
+  /* Position relative for the red glow dot */
+  position: relative;
+}
+
+/* Red Glow Dot for FAQ Cards */
+.faq-item::before {
+  content: "";
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 10px;
+  height: 10px;
+  background: radial-gradient(circle, #ff0000 0%, rgba(255, 0, 0, 0.8) 40%, rgba(255, 0, 0, 0.4) 80%, transparent 100%);
+  border-radius: 50%;
+  box-shadow: 
+    0 0 6px rgba(255, 0, 0, 0.6),
+    0 0 12px rgba(255, 0, 0, 0.4),
+    0 0 18px rgba(255, 0, 0, 0.3);
+  z-index: 5;
+  /* Ensure the dot is always visible */
+  opacity: 1;
+  pointer-events: none;
+  /* Smooth transition for color changes and position */
+  transition: background 0.5s ease, box-shadow 0.5s ease, transform 0.5s ease;
+}
+
+/* Electric Blue Glow Dot when FAQ is open */
+.faq-item[aria-expanded="true"]::before {
+  background: radial-gradient(circle, #00bfff 0%, rgba(0, 191, 255, 0.8) 40%, rgba(0, 191, 255, 0.4) 80%, transparent 100%);
+  box-shadow: 
+    0 0 6px rgba(0, 191, 255, 0.6),
+    0 0 12px rgba(0, 191, 255, 0.4),
+    0 0 18px rgba(0, 191, 255, 0.3);
+  /* Move dot 10px above when open */
+  transform: translateY(-60px);
+}
+
+.faq-item:has(.faq-item__button:hover),
+.faq-item:has(.faq-item__button:focus-visible) {
+  box-shadow: 0 8px 24px rgba(30, 144, 255, 0.18);
+  transform: translateY(-2px);
+}
+
+/* FAQ Button (Question) */
+.faq-item__button {
+  all: unset;
+  display: block;
+  width: 100%;
+  padding: clamp(18px, 2.4vw, 24px);
+  cursor: pointer;
+  transition: all var(--trans, 360ms cubic-bezier(0.22, 0.61, 0.36, 1));
+  /* Ensure touch events work properly on mobile */
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  /* Prevent text selection on touch */
+  -webkit-user-select: none;
+  -moz-user-select: none;
+  -ms-user-select: none;
+  user-select: none;
+}
+
+.faq-item__q {
+  font-weight: 700;
+  font-size: clamp(1rem, 1.3vw, 1.15rem);
+  color: #e0e0e0;
+  text-align: left;
+  /* Ensure text wraps properly and doesn't overflow */
+  word-wrap: break-word;
+  overflow-wrap: break-word;
+  hyphens: auto;
+  line-height: 1.4;
+}
+
+.faq-item__button:hover .faq-item__q,
+.faq-item__button:focus-visible .faq-item__q {
+  text-shadow: 0 0 10px rgba(30, 144, 255, 0.35);
+  color: var(--accent, #1e90ff);
+}
+
+.faq-item__button:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--accent, #1e90ff) 60%, #000);
+  outline-offset: -2px;
+}
+
+/* FAQ Icon: plus/minus sign - HIDDEN */
+.faq-item__icon {
+  display: none !important;
+  visibility: hidden;
+  opacity: 0;
+}
+
+.faq-item__icon::before,
+.faq-item__icon::after {
+  display: none !important;
+  content: none !important;
+  visibility: hidden;
+  opacity: 0;
+}
+
+/* Icon states removed - icons are hidden */
+
+/* FAQ Answer Panel */
+.faq-item__answer {
+  padding: 16px clamp(18px, 2.4vw, 24px) clamp(18px, 2.4vw, 24px);
+  max-height: 0;
+  overflow: hidden;
+  opacity: 0;
+  transform: translateY(-4px);
+  border-top: 1px solid rgba(255, 255, 255, 0.04);
+  transition: max-height var(--trans, 360ms cubic-bezier(0.22, 0.61, 0.36, 1)), opacity var(--trans, 360ms cubic-bezier(0.22, 0.61, 0.36, 1)), transform var(--trans, 360ms cubic-bezier(0.22, 0.61, 0.36, 1));
+  /* Ensure smooth height transitions */
+  will-change: max-height, opacity, transform;
+  position: relative;
+}
+
+/* Animated Ivory Line Above Answer */
+.faq-item__answer::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 1px;
+  background: linear-gradient(90deg, #FFFFF0 0%, #FDFFF5 50%, #FFFFF0 100%);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform var(--trans, 360ms cubic-bezier(0.22, 0.61, 0.36, 1));
+  z-index: 1;
+}
+
+/* Line animation when opening (left to right) */
+.faq-item[aria-expanded="true"] .faq-item__answer::before {
+  transform: scaleX(1);
+  transform-origin: left;
+}
+
+/* Line animation when closing (left to right) */
+.faq-item:not([aria-expanded="true"]) .faq-item__answer::before {
+  transform: scaleX(0);
+  transform-origin: left;
+}
+
+.faq-item__answer p {
+  margin: 11px 0 0;
+  line-height: 1.75;
+  color: #e0e0e0;
+  font-size: clamp(0.95rem, 1.2vw, 1rem);
+  /* Ensure text size remains consistent */
+  font-size: 1rem;
+  /* Ensure text wraps properly and doesn't overflow */
+  word-wrap: break-word;
+  overflow-wrap: break-word;
+  hyphens: auto;
+}
+
+/* Open state icon styles removed - icons are hidden */
+
+.faq-item[aria-expanded="true"] .faq-item__answer {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* FAQ Hover Effects */
+.faq-item:hover {
+  border-color: rgba(30, 144, 255, 0.2);
+}
+
+/* Icon hover effects removed - icons are hidden */
+
+/* FAQ Responsive Design */
+@media (max-width: 768px) {
+  .faq {
+    padding: clamp(48px, 6vw, 72px) 16px;
+  }
+  
+  .faq__title {
+    font-size: clamp(1.4rem, 4vw, 1.8rem);
+  }
+  
+  .faq__sub {
+    font-size: clamp(0.9rem, 2.5vw, 1rem);
+  }
+  
+  .faq-item__button {
+    padding: 16px;
+    /* Ensure minimum touch target size */
+    min-height: 48px;
+    display: flex;
+    align-items: center;
+    /* Improve mobile touch handling */
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: rgba(30, 144, 255, 0.2);
+    /* Ensure button is fully clickable */
+    position: relative;
+    z-index: 3;
+  }
+  
+  .faq-item__answer {
+    padding: 16px 16px 16px;
+  }
+  
+  /* Ensure FAQ items don't overflow on mobile */
+  .faq-item {
+    max-width: 100%;
+    overflow: hidden;
+  }
+  
+  .faq-item__q {
+    /* Better text wrapping on mobile */
+    line-height: 1.3;
+    font-size: clamp(0.95rem, 3.5vw, 1.1rem);
+  }
+}
+
+/* About section background responsive adjustments */
+@media (max-width: 768px) {
+  .about__bg-image {
+    width: 45%; /* Reduced from 65% to maintain proportion with desktop 40% */
+    opacity: 0.52; /* Increased visibility on tablets to match desktop */
+    filter: brightness(1.1) contrast(1.3) saturate(1.2); /* Enhanced filters for better visibility */
+    transform: none; /* Keep image still */
+    border-radius: 0; /* Remove rounded corners for seamless blending */
+    box-shadow: none; /* Remove shadows for natural background appearance */
+  }
+  
+  .about__bg-overlay {
+    width: 45%; /* Reduced from 65% to match the image width */
+    background: linear-gradient(
+      90deg,
+      rgba(26, 27, 35, 1.0) 0%,      /* 0% image visibility at left edge */
+      rgba(26, 27, 35, 0.99) 5%,     /* 1% image visibility - fade starts earlier */
+      rgba(26, 27, 35, 0.98) 10%,    /* 2% image visibility */
+      rgba(26, 27, 35, 0.95) 15%,    /* 5% image visibility */
+      rgba(26, 27, 35, 0.9) 20%,     /* 10% image visibility */
+      rgba(26, 27, 35, 0.7) 25%,     /* 30% image visibility */
+      rgba(26, 27, 35, 0.5) 30%,     /* 50% image visibility */
+      rgba(26, 27, 35, 0.3) 35%,     /* 70% image visibility */
+      rgba(26, 27, 35, 0.1) 40%,     /* 90% image visibility at center */
+      rgba(26, 27, 35, 0.0) 45%,     /* 100% image visibility */
+      rgba(26, 27, 35, 0.0) 100%     /* 100% image visibility at right edge */
+    );
+    border-radius: 0; /* Remove rounded corners for seamless blending */
+  }
+  
+  /* Stack founders vertically on tablets */
+  .about__right {
+    grid-template-columns: 1fr;
+    gap: clamp(24px, 4vw, 32px);
+  }
+}
+
+@media (max-width: 480px) {
+  .about__bg-image {
+    width: calc(35% + 315px); /* Reduced by 50px from calc(35% + 365px) */
+    height: calc(49% + 23px); /* Increased by 28px from calc(49% - 5px) */
+    top: auto; /* Remove top positioning */
+    bottom: 0; /* Position at bottom of the section */
+    right: auto; /* Remove right positioning */
+    left: 0px; /* Shift 70px to the right from -70px to 0px */
+    transform: none; /* Keep image in original orientation (not flipped) */
+    opacity: 0.6; /* Increased visibility but still with some fade for mobile */
+    filter: brightness(1.1) contrast(1.3) saturate(1.2); /* Enhanced filters for better visibility */
+    border-radius: 0; /* Remove rounded corners for seamless blending */
+    box-shadow: none; /* Remove shadows for natural background appearance */
+    background-size: contain; /* Show full image without cropping */
+  }
+  
+  .about__bg-overlay {
+    display: block; /* Show overlay for mobile fading effect */
+    position: absolute;
+    right: auto; /* Remove right positioning */
+    left: 0px; /* Shift 70px to the right to match image */
+    top: auto; /* Remove top positioning */
+    bottom: 0; /* Position at bottom of the section */
+    width: calc(35% + 315px); /* Match image width - reduced by 50px */
+    height: calc(49% + 23px); /* Match image height - increased by 28px */
+    background: linear-gradient(
+      90deg,
+      rgba(26, 27, 35, 1.0) 0%,      /* 0% image visibility at left edge */
+      rgba(26, 27, 35, 0.99) 5%,     /* 1% image visibility - fade starts earlier */
+      rgba(26, 27, 35, 0.98) 10%,    /* 2% image visibility */
+      rgba(26, 27, 35, 0.95) 15%,    /* 5% image visibility */
+      rgba(26, 27, 35, 0.9) 20%,     /* 10% image visibility */
+      rgba(26, 27, 35, 0.7) 25%,     /* 30% image visibility */
+      rgba(26, 27, 35, 0.5) 30%,     /* 50% image visibility */
+      rgba(26, 27, 35, 0.3) 35%,     /* 70% image visibility */
+      rgba(26, 27, 35, 0.1) 40%,     /* 90% image visibility */
+      rgba(26, 27, 35, 0.0) 45%,     /* 100% image visibility */
+      rgba(26, 27, 35, 0.0) 100%     /* 100% image visibility at right edge (Lead Strategist area) */
+    );
+    backdrop-filter: blur(1px);
+    border-radius: 0; /* Remove rounded corners for seamless blending */
+    z-index: 1; /* Ensure overlay is above the image */
+  }
+  
+  /* Hide overflow to crop the overflowing part */
+  .about {
+    overflow: hidden; /* Crop any content that extends beyond section boundaries */
+  }
+}
+
+@media (max-width: 480px) {
+  .faq-item__button {
+    padding: 14px;
+    /* Ensure even larger touch target on small screens */
+    min-height: 50px;
+    /* Improve touch feedback */
+    -webkit-tap-highlight-color: rgba(30, 144, 255, 0.3);
+  }
+  
+  .faq-item__answer {
+    padding: 16px 14px 14px;
+  }
+  
+  .faq-item__q {
+    font-size: 0.95rem;
+  }
+  
+  /* Ensure FAQ items are fully interactive on small screens */
+  .faq-item {
+    /* Remove any potential pointer-events issues */
+    pointer-events: auto;
+  }
+  
+  .faq-item__button {
+    /* Ensure button captures all touch events */
+    pointer-events: auto;
+    /* Improve visual feedback on touch */
+    transition: background-color 0.1s ease, transform 0.1s ease;
+  }
+  
+  .faq-item__button:active {
+    background-color: rgba(30, 144, 255, 0.1);
+    transform: scale(0.98);
+  }
+}
+
+/* ===========================
+   ABOUT: MOBILE-ONLY LAYER (REMOVED - using single responsive background)
+   =========================== */
+
+/* FAQ Accessibility & Motion */
+@media (prefers-reduced-motion: reduce) {
+  .faq-item,
+  .faq-item__icon::before,
+  .faq-item__icon::after,
+  .faq-item__answer {
+    transition: none !important;
+  }
+  
+  .faq-item__answer {
+    transform: none;
+  }
+}
+
+/* FAQ High Contrast Mode */
+@media (prefers-contrast: high) {
+  .faq-item {
+    border-width: 2px;
+    border-color: rgba(255, 255, 255, 0.3);
+  }
+  
+  .faq-item__icon {
+    border-width: 2px;
+  }
+}
+
+/* FAQ Dark Mode Optimizations */
+@media (prefers-color-scheme: dark) {
+  .faq-item {
+    background: color-mix(in srgb, var(--card, #2a2d3a) 95%, white 5%);
+  }
+}
+
+/* FAQ Print Styles */
+@media print {
+  .faq-item {
+    box-shadow: none;
+    border: 1px solid #ccc;
+    break-inside: avoid;
+  }
+  
+  .faq-item__answer {
+    max-height: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+  
+  .faq-item__icon {
+    display: none;
+  }
+}
+
+/* ====== PREMIUM GLOWING ORBS SPAWNING SYSTEM ====== */
+
+/* Orb Container - positioned within image boundaries */
+.orb-container {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 15; /* Increased z-index to ensure visibility above all elements */
+  overflow: hidden;
+  border-radius: inherit;
+}
+
+/* Base Orb Styles */
+.orb {
+  position: absolute;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 30% 30%,
+    rgba(0, 255, 255, 0.8) 0%,
+    rgba(0, 191, 255, 0.6) 25%,
+    rgba(30, 144, 255, 0.4) 50%,
+    rgba(0, 128, 128, 0.2) 75%,
+    transparent 100%
+  );
+  box-shadow: 
+    0 0 20px rgba(0, 255, 255, 0.4),
+    0 0 40px rgba(0, 191, 255, 0.3),
+    0 0 60px rgba(30, 144, 255, 0.2),
+    inset 0 0 20px rgba(255, 255, 255, 0.1);
+  filter: blur(1px);
+  opacity: 1; /* Make orbs fully visible for debugging */
+  transform: translateY(0) scale(1); /* Reset transform for testing */
+  will-change: transform, opacity;
+  
+  /* Performance optimizations */
+  contain: layout style paint;
+  backface-visibility: hidden;
+  transform: translateZ(0);
+  
+  /* Spawn state - hidden by default */
+  pointer-events: none;
+  
+  /* Debug: Add a border to see the orb boundaries */
+  border: 1px solid rgba(255, 255, 255, 0.3);
+}
+
+/* Orb Size Variants */
+.orb--small {
+  width: 30px;
+  height: 30px;
+}
+
+.orb--medium {
+  width: 50px;
+  height: 50px;
+}
+
+.orb--large {
+  width: 70px;
+  height: 70px;
+}
+
+/* Orb Spawn Positions - concentrated near bottom edges */
+.orb--1 {
+  bottom: 15%;
+  right: 20%;
+}
+
+.orb--2 {
+  bottom: 25%;
+  right: 15%;
+}
+
+.orb--3 {
+  bottom: 20%;
+  right: 25%;
+}
+
+.orb--4 {
+  bottom: 30%;
+  right: 10%;
+}
+
+.orb--5 {
+  bottom: 35%;
+  right: 30%;
+}
+
+/* ================================
+   FAQ CARDS — ICON REMOVAL + SPACING REFINEMENT (scoped)
+   ================================ */
+
+/* Root hook (added by JS) */
+
+/* Hide +/− icons without touching logic */
+.faq--refined .faq-icon,
+.faq--refined .accordion-icon,
+.faq--refined .toggle-icon,
+.faq--refined .question::after,
+.faq--refined .faq-question::after,
+.faq--refined .accordion-header::after,
+.faq--refined .accordion-button::after,
+.faq--refined [data-accordion-icon]::after,
+.faq--refined [data-accordion-icon]::before {
+  display: none !important;
+  content: none !important;
+  background: none !important;
+  box-shadow: none !important;
+}
+
+/* Card shell — a touch smaller */
+.faq--refined .faq-card,
+.faq--refined .faq-item,
+.faq--refined .accordion-item {
+  margin: 10px 0;
+  border-radius: 14px;
+  border: 1px solid rgba(110, 118, 135, 0.18);
+  background: #2a2d3a;
+  overflow: hidden;
+}
+
+/* Define consistent paddings via CSS vars (easy to tweak) */
+.faq--refined {
+  --faq-pad-x: 16px;
+  --faq-pad-y: 14px;
+  --faq-gap: 10px;
+  --faq-answer-pad-y: var(--faq-pad-y);
+}
+
+/* Question row: equal padding top & bottom, left-aligned text */
+.faq--refined .faq-question,
+.faq--refined .question,
+.faq--refined .accordion-header,
+.faq--refined .accordion-button {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  padding: var(--faq-pad-y) var(--faq-pad-x);
+  text-align: left;
+  gap: 8px;
+  cursor: pointer;
+  background: transparent;
+  color: #e0e0e0;
+  border: 0;
+  outline: none;
+  box-shadow: none;
+}
+
+/* Ensure only one visual divider — a subtle line below the question */
+.faq--refined .faq-question,
+.faq--refined .question,
+.faq--refined .accordion-header,
+.faq--refined .accordion-button { position: relative; }
+
+.faq--refined .faq-question::before,
+.faq--refined .question::before,
+.faq--refined .accordion-header::before,
+.faq--refined .accordion-button::before {
+  content: "";
+  position: absolute;
+  left: var(--faq-pad-x);
+  right: var(--faq-pad-x);
+  bottom: 0;
+  height: 1px;
+  background: rgba(255, 255, 255, 0.06);
+}
+
+/* Answer body: same left/right padding as question, same vertical padding */
+.faq--refined .faq-answer,
+.faq--refined .answer,
+.faq--refined .accordion-body,
+.faq--refined .accordion-content,
+.faq--refined .content {
+  padding: var(--faq-answer-pad-y) var(--faq-pad-x);
+  text-align: left;
+  color: #e0e0e0;
+}
+
+/* Remove unintended extra spacing from nested elements */
+.faq--refined .faq-answer > *:first-child,
+.faq--refined .answer > *:first-child,
+.faq--refined .accordion-body > *:first-child,
+.faq--refined .accordion-content > *:first-child,
+.faq--refined .content > *:first-child { margin-top: 0; }
+
+.faq--refined .faq-answer > *:last-child,
+.faq--refined .answer > *:last-child,
+.faq--refined .accordion-body > *:last-child,
+.faq--refined .accordion-content > *:last-child,
+.faq--refined .content > *:last-child { margin-bottom: 0; }
+
+/* Typography nudge — slightly tighter for smaller cards */
+.faq--refined .faq-question,
+.faq--refined .question,
+.faq--refined .accordion-header,
+.faq--refined .accordion-button {
+  line-height: 1.25;
+  letter-spacing: 0.1px;
+}
+
+.faq--refined .faq-answer,
+.faq--refined .answer,
+.faq--refined .accordion-body,
+.faq--refined .accordion-content {
+  line-height: 1.55;
+  letter-spacing: 0.1px;
+}
+
+/* Remove default arrow/caret that some frameworks add */
+.faq--refined .accordion-button::after { display: none !important; content: none !important; }
+
+/* Hover/active states: minimal, premium */
+.faq--refined .faq-card:hover,
+.faq--refined .faq-item:hover,
+.faq--refined .accordion-item:hover { box-shadow: 0 0 0 1px rgba(110,118,135,0.22) inset; }
+
+/* Make sure the whole question row is the clickable trigger */
+.faq--refined .accordion-header button,
+.faq--refined .faq-question button { width: 100%; text-align: left; }
+
+/* Optional: slightly reduce spacing between items */
+.faq--refined .faq-list,
+.faq--refined .accordion,
+.faq--refined .faq-container { gap: 10px; }
+
+/* ================================
+   CONTACT SECTION ENHANCEMENTS
+   - Clearer LinkedIn icons
+   - Added mobile numbers styling
+   ================================ */
+
+/* Make LinkedIn icons larger and crisper */
+.contact__right .founder__icon svg {
+  width: 26px;
+  height: 26px;
+  fill: currentColor;
+  filter: drop-shadow(0 0 4px rgba(30,144,255,0.45));
+}
+
+/* Phone number displayed under founder name */
+.founder__phone {
+  display: block;
+  margin-left: 38px; /* align under text, accounting for icon width */
+  font-size: 14px;
+  font-weight: 500;
+  color: #b7b7b7;
+  line-height: 1.4;
+  transition: color 0.2s ease;
+}
+
+.founder:hover .founder__phone,
+.founder:focus-visible .founder__phone {
+  color: var(--accent);
+}
+
+
